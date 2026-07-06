@@ -1,0 +1,10 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+.env
+*.log
+
+# Auth state storage
+src/fixtures/auth-state/
+**/.auth/

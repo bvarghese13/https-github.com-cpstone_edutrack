@@ -1,0 +1,40 @@
+const { chromium } = require('@playwright/test');
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage();
+  await page.goto('https://jolly-hill-09d560e00.7.azurestaticapps.net', { waitUntil: 'networkidle' });
+  await page.click('[data-testid="header-login-button"]');
+  await page.fill('[data-testid="auth-email-input"]', 'vedant.kadam@apexon.com');
+  await page.fill('[data-testid="auth-password-input"]', 'Krishna@901');
+  await page.click('[data-testid="auth-submit-label"]');
+  await page.waitForLoadState('networkidle');
+  await page.click('[data-testid="sidebar-tab-admin-button"]');
+  await page.waitForSelector('[data-testid="admin-panel-add-segment-button"]', { timeout: 10000 });
+  await page.click('[data-testid="admin-panel-add-segment-button"]');
+  const title = `InspectUpdateDup-${Date.now()}`;
+  await page.fill('[data-testid="admin-panel-create-title-input"]', title);
+  await page.selectOption('[data-testid="admin-panel-create-category-select"]', { index: -1 }).catch(() => {});
+  await page.fill('[data-testid="admin-panel-create-description-input"]', 'initial description');
+  await page.click('[data-testid="admin-panel-create-save-button"]');
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(2000);
+  const rowsBefore = await page.locator('tr', { hasText: title }).count();
+  console.log('rows before edit:', rowsBefore);
+  const rowBeforeHtml = await page.locator('tr', { hasText: title }).first().innerHTML();
+  console.log('row before html:', rowBeforeHtml);
+  await page.locator('tr', { hasText: title }).first().locator('button[data-testid^="admin-panel-edit-course-button-"]').click();
+  await page.waitForSelector('[data-testid="admin-panel-edit-description-input"]', { timeout: 10000 });
+  await page.fill('[data-testid="admin-panel-edit-description-input"]', 'updated description');
+  await page.click('[data-testid="admin-panel-edit-save-button"]');
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(2000);
+  const rowsAfter = await page.locator('tr', { hasText: title }).count();
+  console.log('rows after edit:', rowsAfter);
+  const rowsTexts = await page.locator('tr', { hasText: title }).allInnerTexts();
+  console.log('rows after edit texts:', rowsTexts);
+  for (let i = 0; i < Math.min(5, rowsAfter); i++) {
+    const r = page.locator('tr', { hasText: title }).nth(i);
+    console.log(`row ${i} html:`, await r.innerHTML());
+  }
+  await browser.close();
+})();
